@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ff5f6d, #ffc371);
+  background-size: 400% 400%;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  text-align: center;
+  animation: gradientBG 15s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.card {
+  background: rgba(0,0,0,0.25);
+  padding: 35px;
+  border-radius: 20px;
+  z-index: 2;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+}
+
+button {
+  padding: 12px 30px;
+  font-size: 16px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  margin: 12px;
+  transition: all 0.3s ease;
+}
+
+#yes { background: #00ffb3; }
+#no  { background: #ff4d4d; position: absolute; }
+
+/* Falling hearts */
+.heart {
+  position: fixed;
+  top: -10px;
+  font-size: 20px;
+  animation: fall linear infinite;
+  opacity: 0.8;
+  user-select: none;
+  pointer-events: none;
+  transform-origin: center;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(360deg) scale(1.2); }
+}
+
+/* Floating messages */
+.message {
+  position: fixed;
+  font-size: 16px;
+  color: #fff;
+  font-weight: bold;
+  pointer-events: none;
+  user-select: none;
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* Canvas for fireworks */
+#fireworksCanvas {
+  position: fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+</audio>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<div class="card">
+  <h1>Riza, will you be my Valentine? 💖</h1>
+  <button id="yes" onclick="yesClicked()">Yes 😍</button>
+  <button id="no">No 🙈</button>
+</div>
+
+<script>
+const noBtn = document.getElementById("no");
+
+// Smooth dodging
+document.addEventListener("mousemove", e => {
+  const rect = noBtn.getBoundingClientRect();
+  const offsetX = e.clientX - (rect.left + rect.width / 2);
+  const offsetY = e.clientY - (rect.top + rect.height / 2);
+  const distance = Math.sqrt(offsetX*offsetX + offsetY*offsetY);
+
+  if (distance < 100) {
+    let newX = Math.random() * (window.innerWidth - rect.width);
+    let newY = Math.random() * (window.innerHeight - rect.height);
+    noBtn.style.left = newX + "px";
+    noBtn.style.top = newY + "px";
+  }
+});
+
+// Falling hearts
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤️";
+  const size = 10 + Math.random() * 20;
+  heart.style.fontSize = size + "px";
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = (3 + Math.random() * 4) + "s";
+  heart.style.opacity = 0.5 + Math.random() * 0.5;
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 7000);
+}, 300);
+
+// Floating messages
+function createMessage(text) {
+  const msg = document.createElement("div");
+  msg.className = "message";
+  msg.innerText = text;
+  msg.style.left = Math.random() * 90 + "vw";
+  msg.style.fontSize = (14 + Math.random()*10) + "px";
+  msg.style.animationDuration = (4 + Math.random()*4) + "s";
+  document.body.appendChild(msg);
+  setTimeout(() => msg.remove(), 8000);
+}
+
+// Fireworks setup
+const canvas = document.getElementById("fireworksCanvas");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class FireworkParticle {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.color = color;
+    this.vx = (Math.random()-0.5)*6;
+    this.vy = (Math.random()-0.5)*6;
+    this.alpha = 1;
+    this.size = 2 + Math.random()*2;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    this.alpha -= 0.02;
+  }
+  draw() {
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+let particles = [];
+
+function launchFirework() {
+  const x = Math.random()*canvas.width;
+  const y = Math.random()*canvas.height/2;
+  const colors = ["#ff4d4d","#ffb3b3","#ff66ff","#ffccff","#ff66b3"];
+  for(let i=0;i<100;i++){
+    particles.push(new FireworkParticle(x,y,colors[Math.floor(Math.random()*colors.length)]));
+  }
+}
+
+function animateFireworks() {
+  ctx.fillStyle="rgba(0,0,0,0.1)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let i=particles.length-1;i>=0;i--){
+    particles[i].update();
+    particles[i].draw();
+    if(particles[i].alpha<=0) particles.splice(i,1);
+  }
+  requestAnimationFrame(animateFireworks);
+}
+
+animateFireworks();
+
+// Yes button click
+function yesClicked() {
+  document.body.innerHTML = `
+    <canvas id="fireworksCanvas"></canvas>
+    <div style="text-align:center;position:relative;z-index:1000;">
+      <h1>Yayyy 💕</h1>
+      <p>Riza, you just made my heart the happiest ❤️</p>
+      <p>Love, Isaf 💌</p>
+      <img src="https://media.giphy.com/media/1BkRJp9GAYHj1D7V2T/giphy.gif" width="280"><br><br>
+      <a href="https://wa.me/?text=I%20just%20said%20YES%20to%20being%20your%20Valentine%20💖"
+         style="color:white;font-size:18px;text-decoration:none;">
+         💌 Share on WhatsApp
+      </a>
+    </div>
+  `;
+
+  // Reset canvas
+  const newCanvas = document.getElementById("fireworksCanvas");
+  const newCtx = newCanvas.getContext("2d");
+  newCanvas.width = window.innerWidth;
+  newCanvas.height = window.innerHeight;
+
+  // Launch fireworks periodically
+  setInterval(launchFirework, 200);
+
+  // Floating hearts and emojis
+  for(let i=0;i<150;i++){
+    setTimeout(()=>createMessage("💖"), i*50);
+    setTimeout(()=>createMessage("😍"), i*50);
+    setTimeout(()=>createMessage("💕"), i*50);
+  }
+
+  // Animate fireworks
+  function animateNewFireworks(){
+    newCtx.fillStyle="rgba(0,0,0,0.1)";
+    newCtx.fillRect(0,0,newCanvas.width,newCanvas.height);
+    for(let i=particles.length-1;i>=0;i--){
+      particles[i].update();
+      particles[i].draw();
+      if(particles[i].alpha<=0) particles.splice(i,1);
+    }
+    requestAnimationFrame(animateNewFireworks);
+  }
+  animateNewFireworks();
+}
+</script>
+
+</body>
+</html>
